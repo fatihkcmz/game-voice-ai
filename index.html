@@ -3,108 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10151d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101827">
 <title>GAME VOICE AI</title>
 <style>
-:root{color-scheme:dark;--bg:#10151d;--panel:#1b2430;--green:#65dda0;--muted:#a7b2c2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-main{max-width:720px;margin:auto;padding:18px 0 30px}.brand{text-align:center;margin:8px 0 18px}.brand h1{font-size:26px;letter-spacing:1.5px;margin:0}.brand p{color:var(--muted);font-size:11px;letter-spacing:2px;margin:6px 0}
-.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:12px 2px}.dot{width:8px;height:8px;border-radius:50%;background:#7c8795}.dot.live{background:var(--green);box-shadow:0 0 10px #65dda0}
-.camera{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9}.camera video{width:100%;height:100%;object-fit:cover}.cameraTag{position:absolute;top:10px;left:10px;background:#000a;padding:7px 10px;border-radius:30px;font-size:11px}
-.panel{background:var(--panel);border:1px solid #2a3544;border-radius:16px;padding:15px;margin-top:13px}.label{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:8px}.english{min-height:48px;font-size:17px;line-height:1.4}.turkish{min-height:58px;font-size:21px;line-height:1.35;font-weight:650}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}button{border:0;border-radius:13px;padding:15px 12px;font-size:15px;font-weight:700;background:var(--green);color:#092016}button.secondary{background:#303c4b;color:#fff}button:disabled{opacity:.45}
-.settings{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}.settings label{display:flex;align-items:center;gap:7px}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin:14px 2px}.footer{text-align:center;color:#758295;font-size:11px;margin-top:20px}
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--muted:#a9b7ca;--accent:#53d3a2;--warn:#ffcc66}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:18px 14px 36px}
+h1{font-size:25px;margin:4px 0 5px}p{color:var(--muted);line-height:1.45;margin:6px 0 14px}
+.panel{background:var(--panel);border:1px solid #334258;border-radius:16px;padding:14px;margin:12px 0}
+video{width:100%;max-height:48vh;object-fit:contain;background:#05080d;border-radius:12px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+button,select,input{font:inherit;border-radius:11px;border:1px solid #52647c;padding:12px;background:#25354a;color:white}
+button{font-weight:650;cursor:pointer;flex:1;min-width:130px}
+button.primary{background:var(--accent);color:#092219;border:0}
+button:disabled{opacity:.45}
+.small{font-size:13px;color:var(--muted)}
+.status{padding:10px 12px;border-radius:10px;background:#101a29;color:var(--warn);margin:10px 0;min-height:42px}
+.result{font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.label{font-size:13px;color:var(--muted);margin-bottom:6px}
+select{width:100%}
+input[type=range]{width:100%;padding:0}
+.setting{margin:13px 0}
+#progress{height:6px;background:#35445a;border-radius:9px;overflow:hidden;margin-top:8px}
+#bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+footer{font-size:12px;color:#8797ad;line-height:1.5;margin-top:18px}
 </style>
 </head>
 <body>
 <main>
-  <header class="brand"><h1>GAME VOICE AI</h1><p>LIVE GAME TRANSLATOR</p></header>
-  <div class="camera"><video id="video" autoplay playsinline muted></video><div class="cameraTag">iPHONE CAMERA</div></div>
-  <div class="status"><span id="dot" class="dot"></span><span id="status">Başlatmaya hazır</span></div>
-  <section class="panel"><div class="label">ENGLISH SUBTITLE</div><div id="english" class="english">TV ekranındaki İngilizce altyazı burada görünecek.</div></section>
-  <section class="panel" style="background:#14251f;border-color:#244737"><div class="label">TÜRKÇE DUBLAJ</div><div id="turkish" class="turkish">Türkçe çeviri burada görünecek.</div></section>
-  <div class="actions">
-    <button id="start">Kamerayı başlat</button>
-    <button id="stop" class="secondary" disabled>Durdur</button>
-    <button id="speak" class="secondary">Sesi aç</button>
-    <button id="test" class="secondary">Ses testi</button>
-  </div>
-  <div class="settings">
-    <label><input type="checkbox" id="autoSpeak" checked> Otomatik seslendir</label>
-    <label><input type="checkbox" id="mirror"> Önizlemeyi aynala</label>
-  </div>
-  <p class="hint">Telefonu yatay konumda TV'ye çevir. Altyazılar ekranın alt kısmında görünmeli. İlk kullanımda kamera izni ver ve internet bağlantısını açık tut.</p>
-  <p class="hint"><b>Not:</b> Bu ilk web prototipidir. OCR için Tesseract.js, çeviri için MyMemory çevrimiçi servisi, ses için iPhone'un Türkçe konuşma motoru kullanılır. Ücretsiz çeviri servisi kota/hız sınırına sahip olabilir. Uygulama açık ve ekranda kalmalıdır.</p>
-  <div class="footer">GAME VOICE AI · Prototype 0.1</div>
+  <h1>🎮 GAME VOICE AI</h1>
+  <p>TV'deki İngilizce altyazıyı kamerayla oku, Türkçeye çevir ve seslendir.</p>
+
+  <section class="panel">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="status" id="status">Hazır. Önce kamerayı başlat.</div>
+    <div id="progress"><div id="bar"></div></div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="start">Kamerayı başlat</button>
+      <button id="stop" disabled>Kamerayı durdur</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button id="scan" disabled>Şimdi tara</button>
+      <button id="auto" disabled>Otomatik taramayı başlat</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="label">Algılanan İngilizce altyazı</div>
+    <div class="result" id="english">Henüz altyazı algılanmadı.</div>
+    <hr style="border:0;border-top:1px solid #3b4a60;margin:14px 0">
+    <div class="label">Türkçe çeviri</div>
+    <div class="result" id="turkish">Çeviri burada görünecek.</div>
+    <div class="row" style="margin-top:12px">
+      <button id="speak" disabled>Türkçeyi tekrar oku</button>
+      <button id="test">Ses testi</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <b>Tarama ayarları</b>
+    <div class="setting">
+      <div class="row" style="justify-content:space-between"><label for="interval">Tarama aralığı</label><span id="intervalVal">1,5 saniye</span></div>
+      <input id="interval" type="range" min="1" max="5" step=".5" value="1.5">
+      <div class="small">Daha kısa aralık daha hızlı tepki verebilir; telefon ısınırsa artır.</div>
+    </div>
+    <div class="setting">
+      <div class="row" style="justify-content:space-between"><label for="region">Altyazı alanı yüksekliği</label><span id="regionVal">%38</span></div>
+      <input id="region" type="range" min="20" max="65" step="5" value="38">
+      <div class="small">TV altyazısı görüntünün altındaysa %30–45 aralığını dene.</div>
+    </div>
+    <div class="setting">
+      <label for="voice">Türkçe ses</label>
+      <select id="voice"><option value="">Varsayılan Türkçe ses</option></select>
+    </div>
+  </section>
+
+  <section class="panel">
+    <b>İlk kullanım</b>
+    <p class="small">Telefonu yatay tutup TV'nin tamamını veya altyazı bölgesini kadraja al. TV parlaklığını artır, yansımayı azalt ve yazının net olduğundan emin ol. Altyazı beyaz ve arka planı koyuysa daha iyi sonuç verir.</p>
+    <p class="small">İlk taramada OCR motoru internetten yüklenir; bu nedenle ilk açılış birkaç saniye sürebilir. Sonraki taramalarda aynı motor tekrar kullanılmalıdır.</p>
+  </section>
+  <footer>Deneysel prototip. OCR ve çeviri internet bağlantısına, TV görüntüsüne ve iPhone performansına bağlıdır. Tercüme hizmeti ücretsiz/kotalı olabilir; gecikme veya geçici hata yaşanabilir. Safari açık kalmalı, sayfa arka plana atılmamalıdır. Kamera görüntüsü bu sayfada işlenir; OCR ve çeviri için yalnızca algılanan metin harici servislere gönderilir.</footer>
 </main>
+<canvas id="work" hidden></canvas>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let stream=null,worker=null,running=false,voiceOn=true,lastText="",candidate="",candidateCount=0,lastSpoken="",busy=false,scanTimer=null;
-const video=$('video');
-function status(t,live=false){$('status').textContent=t;$('dot').className='dot'+(live?' live':'')}
-function clean(s){return (s||'').replace(/[|_]/g,' ').replace(/\s+/g,' ').trim()}
-function normalize(s){return clean(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'')}
-async function translate(text){
-  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|tr';
-  const r=await fetch(url); if(!r.ok) throw new Error('Çeviri servisine ulaşılamadı');
-  const data=await r.json();
-  if(data.responseStatus!==200 || !data.responseData?.translatedText) throw new Error('Çeviri servisi yanıt vermedi');
-  return data.responseData.translatedText.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+(() => {
+const $ = id => document.getElementById(id);
+const video=$('video'), canvas=$('work'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+let stream=null, worker=null, busy=false, autoTimer=null, lastEnglish='', lastSpoken='', lastTranslateAt=0;
+const cache=new Map();
+
+function status(msg, progress=null){$('status').textContent=msg;if(progress!==null)$('bar').style.width=progress+'%';}
+function cleanText(s){
+ return (s||'').replace(/[\r\n]+/g,' ').replace(/[|_~`]/g,' ').replace(/\s+/g,' ').trim();
 }
+function usefulText(s){
+ if(s.length<3) return false;
+ const letters=(s.match(/[A-Za-z]/g)||[]).length;
+ return letters>=3 && /[A-Za-z]/.test(s);
+}
+function loadVoices(){
+ const voices=speechSynthesis.getVoices().filter(v=>/^tr(-|$)/i.test(v.lang));
+ const sel=$('voice'); const old=sel.value;
+ sel.innerHTML='<option value="">Varsayılan Türkçe ses</option>';
+ voices.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o);});
+ if(old)sel.value=old;
+}
+speechSynthesis.onvoiceschanged=loadVoices;loadVoices();
+
 function speak(text){
-  if(!voiceOn || !$('autoSpeak').checked || !('speechSynthesis' in window))return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';u.rate=0.96;u.pitch=1;u.volume=1;
-  const voices=speechSynthesis.getVoices();const tr=voices.find(v=>v.lang.toLowerCase().startsWith('tr'));
-  if(tr)u.voice=tr;speechSynthesis.speak(u);
+ if(!text) return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='tr-TR';u.rate=1.03;u.pitch=1;
+ const voices=speechSynthesis.getVoices().filter(v=>/^tr(-|$)/i.test(v.lang));
+ const chosen=$('voice').value;
+ if(chosen!=='' && voices[Number(chosen)])u.voice=voices[Number(chosen)];
+ else if(voices.length)u.voice=voices[0];
+ speechSynthesis.speak(u);
 }
-async function processText(text){
-  const n=normalize(text);if(!n||n.length<3||busy||n===normalize(lastText))return;
-  busy=true;lastText=text;$('english').textContent=text;status('Türkçeye çevriliyor…',true);
-  try{
-    const tr=await translate(text);$('turkish').textContent=tr;status('Çeviri hazır',true);
-    if(n!==lastSpoken){speak(tr);lastSpoken=n;}
-  }catch(e){status('Çeviri hatası: '+e.message);$('turkish').textContent='Çeviri yapılamadı. İnternet bağlantısını kontrol et.';lastText='';}
-  finally{busy=false;}
+$('test').onclick=()=>speak('GAME VOICE AI ses testi. Türkçe seslendirme çalışıyor.');
+$('speak').onclick=()=>speak($('turkish').textContent);
+
+async function startCamera(){
+ try{
+  status('Kamera açılıyor...');
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  video.srcObject=stream;await video.play();
+  $('start').disabled=true;$('stop').disabled=false;$('scan').disabled=false;$('auto').disabled=false;
+  status('Kamera hazır. Altyazıyı kadraja alıp “Şimdi tara”ya bas.',100);
+ }catch(e){status('Kamera açılamadı: '+e.message);}
+}
+function stopCamera(){
+ stopAuto();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+ $('start').disabled=false;$('stop').disabled=true;$('scan').disabled=true;$('auto').disabled=true;
+ status('Kamera durduruldu.');
+}
+$('start').onclick=startCamera;$('stop').onclick=stopCamera;
+
+async function getWorker(){
+ if(worker)return worker;
+ if(!window.Tesseract){throw new Error('OCR kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.');}
+ status('İlk kullanım: İngilizce yazı okuma motoru yükleniyor...',5);
+ worker=await Tesseract.createWorker('eng',1,{logger:m=>{
+  if(m.status==='loading language traineddata')status('İngilizce dil dosyası indiriliyor...',Math.round((m.progress||0)*100));
+  else if(m.status==='initializing tesseract')status('Yazı okuma motoru hazırlanıyor...',80);
+ }});
+ await worker.setParameters({
+  tessedit_pageseg_mode:Tesseract.PSM.SPARSE_TEXT,
+  preserve_interword_spaces:'1',
+  tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:;()"
+ });
+ return worker;
+}
+function prepareFrame(){
+ const vw=video.videoWidth,vh=video.videoHeight;
+ if(!vw||!vh)throw new Error('Kamera görüntüsü henüz hazır değil.');
+ const pct=Number($('region').value)/100;
+ const cropH=Math.max(100,Math.round(vh*pct));
+ const cropY=vh-cropH;
+ const scale=Math.min(2.2,Math.max(1.4,1600/ vw));
+ canvas.width=Math.round(vw*scale);canvas.height=Math.round(cropH*scale);
+ ctx.filter='grayscale(1) contrast(1.65) brightness(1.12)';
+ ctx.drawImage(video,0,cropY,vw,cropH,0,0,canvas.width,canvas.height);
+ ctx.filter='none';
+ // Mild threshold to improve bright subtitle text; retain antialiasing for OCR.
+ const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
+ for(let i=0;i<d.length;i+=4){
+  const v=d[i];
+  const out=v>175?255:(v<70?0:v);
+  d[i]=d[i+1]=d[i+2]=out;
+ }
+ ctx.putImageData(img,0,0);
+}
+async function translate(text){
+ if(cache.has(text))return cache.get(text);
+ const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|tr';
+ const res=await fetch(url);
+ if(!res.ok)throw new Error('Çeviri servisine ulaşılamadı.');
+ const data=await res.json();
+ const translated=data?.responseData?.translatedText;
+ if(!translated || data.responseStatus!==200)throw new Error(data?.responseDetails||'Çeviri alınamadı.');
+ cache.set(text,translated);
+ if(cache.size>100)cache.delete(cache.keys().next().value);
+ return translated;
 }
 async function scan(){
-  if(!running||!worker||video.readyState<2)return;
-  try{
-    const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;
-    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=Math.floor(h*.42);
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    ctx.drawImage(video,0,h-canvas.height,w,canvas.height,0,0,w,canvas.height);
-    const result=await worker.recognize(canvas);
-    const text=clean(result.data.text);
-    if(text.length>=3){
-      if(normalize(text)===normalize(candidate))candidateCount++;else{candidate=text;candidateCount=1;}
-      if(candidateCount>=2 && normalize(text)!==normalize(lastText))await processText(text);
-    }else{candidate='';candidateCount=0;}
-  }catch(e){console.warn(e);status('Altyazı okunamadı; TV görüntüsünü netleştir.',true);}
+ if(busy||!stream)return;
+ busy=true;$('scan').disabled=true;
+ try{
+  if(video.readyState<2)throw new Error('Kamera görüntüsü bekleniyor.');
+  const w=await getWorker();prepareFrame();
+  status('Altyazı taranıyor...',88);
+  const result=await w.recognize(canvas);
+  const text=cleanText(result?.data?.text||'');
+  if(!usefulText(text)){status('Yazı bulunamadı. TV altyazısını netleştir veya tarama alanını ayarla.',100);return;}
+  // Ignore low-confidence noise and unchanged captions.
+  const confidence=result?.data?.confidence ?? 0;
+  if(confidence<35 && text.length<8){status('Yazı net değil. Telefonu sabitle ve tekrar tara.',100);return;}
+  if(text===lastEnglish){status('Aynı altyazı: tekrar çevrilmedi.',100);return;}
+  lastEnglish=text;$('english').textContent=text;
+  status('Altyazı bulundu. Türkçeye çevriliyor...',93);
+  const tr=await translate(text);
+  $('turkish').textContent=tr;$('speak').disabled=false;
+  status('Altyazı çevrildi.',100);
+  const now=Date.now();
+  if(tr!==lastSpoken && now-lastTranslateAt>900){speak(tr);lastSpoken=tr;lastTranslateAt=now;}
+ }catch(e){status('Hata: '+e.message,100);}
+ finally{busy=false;$('scan').disabled=!stream;}
 }
-$('start').onclick=async()=>{
-  if(!navigator.mediaDevices?.getUserMedia){status('Bu tarayıcı kamera erişimini desteklemiyor.');return;}
-  try{
-    status('Kamera açılıyor…');
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-    video.srcObject=stream;await video.play();
-    status('OCR hazırlanıyor…');
-    worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')status('Altyazı taranıyor…',true);}});
-    running=true;$('start').disabled=true;$('stop').disabled=false;
-    scanTimer=setInterval(scan,1800);status('Canlı altyazı takibi başladı',true);
-  }catch(e){status('Başlatılamadı: '+e.message);}
-};
-$('stop').onclick=async()=>{
-  running=false;clearInterval(scanTimer);scanTimer=null;
-  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
-  if(worker){await worker.terminate();worker=null;}
-  speechSynthesis.cancel();$('start').disabled=false;$('stop').disabled=true;status('Durduruldu');
-};
-$('speak').onclick=()=>{voiceOn=!voiceOn;$('speak').textContent=voiceOn?'Sesi kapat':'Sesi aç';if(!voiceOn)speechSynthesis.cancel();};
-$('test').onclick=()=>{voiceOn=true;$('speak').textContent='Sesi kapat';speak('Merhaba! Türkçe seslendirme sistemi çalışıyor.');};
-$('mirror').onchange=()=>{video.style.transform=$('mirror').checked?'scaleX(-1)':'none';};
-window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
+$('scan').onclick=scan;
+function startAuto(){
+ if(autoTimer)return;
+ $('auto').textContent='Otomatik taramayı durdur';
+ autoTimer=setInterval(scan,Number($('interval').value)*1000);
+ status('Otomatik tarama açık. Altyazı bekleniyor.');
+}
+function stopAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;}$('auto').textContent='Otomatik taramayı başlat';}
+$('auto').onclick=()=>autoTimer?stopAuto():startAuto();
+$('interval').oninput=()=>{$('intervalVal').textContent=String($('interval').value).replace('.',',')+' saniye';if(autoTimer){stopAuto();startAuto();}};
+$('region').oninput=()=>{$('regionVal').textContent='%'+$('region').value;};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAuto();status('Safari arka plana geçti. Geri dönüp otomatik taramayı yeniden başlat.');}});
+window.addEventListener('beforeunload',()=>{stopAuto();if(worker)worker.terminate();});
+})();
 </script>
-</body></html>
+</body>
+</html>
